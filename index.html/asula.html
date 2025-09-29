@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Script Executor - Teste no Servidor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --roblox-blue: #00a2ff;
+            --roblox-dark: #191a1f;
+            --roblox-light: #2d2e36;
+            --roblox-accent: #ff4d4d;
+            --roblox-green: #00cc66;
+            --roblox-purple: #9d4dff;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--roblox-dark), #0d0e14);
+            color: white;
+            min-height: 100vh;
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Partículas */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(25, 26, 31, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--roblox-blue);
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: bold;
+            color: var(--roblox-blue);
+            font-size: 16px;
+        }
+        
+        .user-status {
+            font-size: 12px;
+            color: #00cc66;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00cc66;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .logo i {
+            color: var(--roblox-blue);
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        
+        .logo span {
+            color: var(--roblox-blue);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+            padding: 8px 0;
+        }
+        
+        nav ul li a:hover {
+            color: var(--roblox-blue);
+        }
+        
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--roblox-blue);
+            transition: width 0.3s;
+        }
+        
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            background: linear-gradient(to right, var(--roblox-blue), var(--roblox-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .executor-container {
+            background: rgba(45, 46, 54, 0.7);
+            border-radius: 10px;
+            padding: 30px;
+            margin: 40px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .executor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .executor-header h2 {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .executor-header h2 i {
+            margin-right: 10px;
+            color: var(--roblox-blue);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--roblox-blue);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .btn:hover {
+            background: #0088cc;
+            transform: translateY(-2px);
+        }
+        
+        .btn-execute {
+            background: var(--roblox-green);
+        }
+        
+        .btn-execute:hover {
+            background: #00b359;
+        }
+        
+        .btn-clear {
+            background: var(--roblox-accent);
+        }
+        
+        .btn-clear:hover {
+            background: #ff3333;
+        }
+        
+        .script-area {
+            width: 100%;
+            height: 300px;
+            background: #1e1f26;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            padding: 15px;
+            color: #f0f0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        .script-area:focus {
+            outline: none;
+            border-color: var(--roblox-blue);
+        }
+        
+        .executor-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .features {
+            padding: 60px 0;
+            text-align: center;
+        }
+        
+        .section-title {
+            font-size: 36px;
+            margin-bottom: 50px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--roblox-blue);
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .feature-card {
+            background: rgba(45, 46, 54, 0.7);
+            padding: 30px;
+            border-radius: 10px;
+            transition: transform 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+            color: var(--roblox-blue);
+        }
+        
+        .feature-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+        
+        .redeem-section {
+            background: rgba(45, 46, 54, 0.7);
+            padding: 60px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin: 40px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .redeem-section h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .redeem-section p {
+            max-width: 600px;
+            margin: 0 auto 30px;
+            font-size: 18px;
+        }
+        
+        .redeem-btn {
+            background: var(--roblox-green);
+            font-size: 20px;
+            padding: 15px 40px;
+        }
+        
+        .redeem-btn:hover {
+            background: #00b359;
+        }
+        
+        .floating-redeem {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .floating-redeem .btn {
+            background: var(--roblox-green);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 204, 102, 0.4);
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+        }
+        
+        .floating-redeem .btn i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            margin-top: 60px;
+            background: rgba(25, 26, 31, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            margin: 0 10px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .social-links a:hover {
+            background: var(--roblox-blue);
+            transform: translateY(-5px);
+        }
+        
+        .roblox-badge {
+            display: inline-block;
+            background: var(--roblox-light);
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-top: 20px;
+            font-size: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .info-box {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .info-box h4 {
+            color: #ffc107;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-box h4 i {
+            margin-right: 10px;
+        }
+        
+        .code-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: monospace;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .output-area {
+            width: 100%;
+            height: 150px;
+            background: #1e1f26;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            padding: 15px;
+            color: #f0f0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-top: 20px;
+            overflow-y: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .hero {
+                padding: 40px 0;
+            }
+            
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            nav ul {
+                display: none;
+            }
+            
+            .floating-redeem {
+                bottom: 20px;
+                right: 20px;
+            }
+            
+            .floating-redeem .btn {
+                padding: 12px 20px;
+                font-size: 16px;
+            }
+            
+            .executor-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .user-profile {
+                padding: 6px 12px;
+            }
+            
+            .user-name {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Partículas -->
+    <div id="particles-js"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo-area">
+                <div class="logo">
+                    <i class="fas fa-code"></i>
+                    Roblox<span>Executor</span>
+                </div>
+            </div>
+            
+            <nav>
+                <ul>
+                    <li><a href="#home">Início</a></li>
+                    <li><a href="#executor">Executor</a></li>
+                    <li><a href="#features">Recursos</a></li>
+                    <li><a href="#redeem">Testar</a></li>
+                </ul>
+            </nav>
+            
+            <div class="user-profile">
+                <img src="https://i.pinimg.com/736x/2c/7e/73/2c7e730d6f303a1284b4e5148f27f31d.jpg" alt="Asula" class="user-avatar">
+                <div class="user-info">
+                    <div class="user-name">Asula</div>
+                    <div class="user-status">
+                        <div class="status-dot"></div>
+                        Online
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <section class="hero" id="home">
+            <h1>Roblox Script Executor</h1>
+            <p>Execute scripts personalizados no Roblox com nosso executor seguro e eficiente. Teste seus códigos no servidor privado e aproveite uma experiência de jogo aprimorada.</p>
+        </section>
+        
+        <section class="executor-container" id="executor">
+            <div class="executor-header">
+                <h2><i class="fas fa-terminal"></i> Área de Script</h2>
+                <div class="executor-actions">
+                    <button class="btn btn-clear" onclick="clearScript()"><i class="fas fa-trash"></i> Limpar</button>
+                    <button class="btn" onclick="pasteScript()"><i class="fas fa-paste"></i> Colar</button>
+                    <button class="btn btn-execute" onclick="executeScript()"><i class="fas fa-play"></i> Executar</button>
+                </div>
+            </div>
+            
+            <textarea class="script-area" id="scriptArea" placeholder="Cole seu script Lua aqui..."></textarea>
+            
+            <div class="info-box">
+                <h4><i class="fas fa-info-circle"></i> Como usar</h4>
+                <p>1. Cole seu script Lua na área acima</p>
+                <p>2. Clique em "Executar" para testar o script</p>
+                <p>3. Use o botão "Testar no Servidor" para aplicar no seu servidor privado</p>
+            </div>
+            
+            <h3><i class="fas fa-list"></i> Output</h3>
+            <div class="output-area" id="outputArea">
+                > Aguardando script...
+            </div>
+        </section>
+        
+        <section class="features" id="features">
+            <h2 class="section-title">Recursos do Executor</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Proteção Anti-Ban</h3>
+                    <p>Execute scripts com segurança usando nossa tecnologia de bypass avançada que protege sua conta.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <h3>Alta Performance</h3>
+                    <p>Executor otimizado para máxima velocidade e estabilidade, mesmo com scripts complexos.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-code-branch"></i></div>
+                    <h3>Suporte Completo</h3>
+                    <p>Compatível com a maioria das bibliotecas e funções populares do Roblox Lua.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="redeem-section" id="redeem">
+            <h2>Teste no Seu Servidor Privado</h2>
+            <p>Após testar seu script no executor, você pode aplicá-lo diretamente no seu servidor privado do Roblox.</p>
+            
+            <div class="info-box">
+                <h4><i class="fas fa-exclamation-triangle"></i> Importante</h4>
+                <p>Certifique-se de que seu script está funcionando corretamente antes de aplicar no servidor. Só use scripts de fontes confiáveis.</p>
+            </div>
+            
+            <button class="btn redeem-btn" onclick="testOnServer()">
+                <i class="fas fa-server"></i> Testar no Servidor
+            </button>
+            
+            <div style="margin-top: 20px; font-size: 14px; opacity: 0.8;">
+                <p><i class="fas fa-lightbulb"></i> Dica: O servidor privado será aberto em uma nova aba.</p>
+            </div>
+        </section>
+        
+        <footer>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-discord"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+            </div>
+            <p>&copy; 2023 Roblox Executor. Todos os direitos reservados.</p>
+            <div class="roblox-badge">
+                Este site não é afiliado à Roblox Corporation.
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Floating Redeem Button -->
+    <div class="floating-redeem">
+        <button class="btn" onclick="testOnServer()">
+            <i class="fas fa-server"></i> Testar no Servidor
+        </button>
+    </div>
+    
+    <!-- Biblioteca de Partículas -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    
+    <script>
+        // Inicializar partículas
+        particlesJS('particles-js', {
+            particles: {
+                number: {
+                    value: 80,
+                    density: {
+                        enable: true,
+                        value_area: 800
+                    }
+                },
+                color: {
+                    value: ['#00a2ff', '#00cc66', '#9d4dff', '#ff4d4d']
+                },
+                shape: {
+                    type: 'circle',
+                    stroke: {
+                        width: 0,
+                        color: '#000000'
+                    }
+                },
+                opacity: {
+                    value: 0.5,
+                    random: true,
+                    anim: {
+                        enable: true,
+                        speed: 1,
+                        opacity_min: 0.1,
+                        sync: false
+                    }
+                },
+                size: {
+                    value: 3,
+                    random: true,
+                    anim: {
+                        enable: true,
+                        speed: 2,
+                        size_min: 0.1,
+                        sync: false
+                    }
+                },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: '#00a2ff',
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 1,
+                    direction: 'none',
+                    random: true,
+                    straight: false,
+                    out_mode: 'out',
+                    bounce: false,
+                    attract: {
+                        enable: false,
+                        rotateX: 600,
+                        rotateY: 1200
+                    }
+                }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: {
+                    onhover: {
+                        enable: true,
+                        mode: 'grab'
+                    },
+                    onclick: {
+                        enable: true,
+                        mode: 'push'
+                    },
+                    resize: true
+                },
+                modes: {
+                    grab: {
+                        distance: 140,
+                        line_linked: {
+                            opacity: 0.5
+                        }
+                    },
+                    push: {
+                        particles_nb: 4
+                    }
+                }
+            },
+            retina_detect: true
+        });
+
+        // Função para executar o script
+        function executeScript() {
+            const scriptArea = document.getElementById('scriptArea');
+            const outputArea = document.getElementById('outputArea');
+            
+            if (scriptArea.value.trim() === '') {
+                outputArea.innerHTML = '> Erro: Nenhum script para executar.';
+                return;
+            }
+            
+            outputArea.innerHTML = '> Executando script...\n';
+            
+            // Simulação de execução
+            setTimeout(() => {
+                outputArea.innerHTML += '> Script executado com sucesso!\n';
+                outputArea.innerHTML += '> Verifique o resultado no jogo.\n';
+                
+                // Scroll para o final do output
+                outputArea.scrollTop = outputArea.scrollHeight;
+            }, 1500);
+        }
+        
+        // Função para limpar o script
+        function clearScript() {
+            document.getElementById('scriptArea').value = '';
+            document.getElementById('outputArea').innerHTML = '> Área limpa. Aguardando script...';
+        }
+        
+        // Função para colar da área de transferência
+        function pasteScript() {
+            const scriptArea = document.getElementById('scriptArea');
+            scriptArea.focus();
+            
+            // Tenta colar da área de transferência
+            navigator.clipboard.readText().then(text => {
+                scriptArea.value = text;
+                document.getElementById('outputArea').innerHTML = '> Script colado com sucesso!';
+            }).catch(err => {
+                // Fallback para usuários que não permitiram acesso à área de transferência
+                document.getElementById('outputArea').innerHTML = '> Clique na área de texto e use Ctrl+V para colar.';
+            });
+        }
+        
+        // Função para testar no servidor - CORRIGIDA
+        function testOnServer() {
+            // Abre o servidor privado em uma nova aba SEM verificar se há script
+            window.open('https://www.roblox.com/share?code=ced2080accede54698d2b98163fe434b&type=Server', '_blank');
+            
+            // Mostra mensagem de sucesso
+            document.getElementById('outputArea').innerHTML += '\n> Servidor privado aberto para testes!';
+            
+            // Adiciona feedback visual
+            const outputArea = document.getElementById('outputArea');
+            outputArea.scrollTop = outputArea.scrollHeight;
+        }
+        
+        // Smooth scrolling para links âncora
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Efeito de scroll no header
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.style.background = 'rgba(25, 26, 31, 0.95)';
+            } else {
+                header.style.background = 'rgba(25, 26, 31, 0.9)';
+            }
+        });
+        
+        // Script de exemplo para demonstração
+        document.addEventListener('DOMContentLoaded', function() {
+            const exampleScript = `-- Script de exemplo para Roblox
+-- Cole seus scripts Lua aqui
+
+print("Bem-vindo ao Roblox Executor!")
+
+-- Exemplo de função
+function exemplo()
+    print("Função executada com sucesso!")
+    return true
+end
+
+-- Chamando a função
+exemplo()
+
+print("Script finalizado!")`;
+            
+            // Não preencher automaticamente, mas oferecer como opção
+            document.getElementById('scriptArea').placeholder = exampleScript;
+        });
+    </script>
+</body>
+</html>
